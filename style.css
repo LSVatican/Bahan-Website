@@ -4,7 +4,6 @@
     --neon-blue: #66fcf1;
     --neon-green: #45f3ff;
     --neon-red: #ff4757;
-    --text-color: #c5a059;
 }
 
 body {
@@ -31,13 +30,18 @@ header {
     box-shadow: 0 4px 10px rgba(102, 252, 241, 0.1);
 }
 
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
 h1, h2 {
     color: #fff;
     text-shadow: 0 0 8px var(--neon-blue);
     margin: 0;
 }
 
-/* Button Styles */
 .btn-main, .btn-zip, .btn-back, .btn-submit {
     background: transparent;
     border: 2px solid var(--neon-blue);
@@ -60,7 +64,6 @@ h1, h2 {
 .btn-zip { border-color: #eccc68; color: #eccc68; }
 .btn-zip:hover { background: #eccc68; color: #000; box-shadow: 0 0 15px #eccc68; }
 
-/* Item List Styles */
 .item-list {
     display: flex;
     flex-direction: column;
@@ -101,69 +104,37 @@ h1, h2 {
     padding: 5px 10px;
 }
 
-/* ==========================================================================
-   Form Styles (Perbaikan: Lebar Menyesuaikan & Responsif Penuh)
-   ========================================================================== */
+/* Form Editor (Lebar Penuh & Menyesuaikan) */
 .editor-form {
     display: flex;
     flex-direction: column;
     gap: 15px;
-    width: 100%; /* Memastikan form utama selebar container */
-    box-sizing: border-box;
-}
-
-.row { 
-    display: flex; 
-    gap: 10px; 
-    width: 100%; /* Baris input nama & ekstensi memenuhi lebar */
-    box-sizing: border-box;
-}
-
-.row input { 
-    flex: 3; 
-    min-width: 0; /* Mencegah input meluap di layar hp kecil */
-}
-
-.row select { 
-    flex: 1; 
-}
-
-.form-group {
     width: 100%;
     box-sizing: border-box;
 }
+.row { display: flex; gap: 10px; width: 100%; box-sizing: border-box; }
+.row input { flex: 3; min-width: 0; }
+.row select { flex: 1; }
+.form-group { width: 100%; box-sizing: border-box; }
 
-/* Kotak teks panjang otomatis penuh menyesuaikan lebar website */
 input, select, textarea {
-    width: 100%; 
+    width: 100%;
     background: #111;
     border: 1px solid #444;
     color: #fff;
     padding: 12px;
     border-radius: 5px;
     font-size: 1rem;
-    box-sizing: border-box; /* Sangat penting agar padding tidak merusak lebar 100% */
+    box-sizing: border-box;
 }
-
 input:focus, select:focus, textarea:focus {
     border-color: var(--neon-blue);
     outline: none;
     box-shadow: 0 0 5px var(--neon-blue);
 }
+textarea { height: 350px; font-family: monospace; resize: vertical; }
+.btn-submit { width: 100%; justify-content: center; }
 
-/* Pengaturan khusus teks panjang/isi file */
-textarea { 
-    height: 350px; 
-    font-family: 'Courier New', Courier, monospace; 
-    resize: vertical; /* Mengizinkan ditarik ke bawah/atas saja, bukan ke samping */
-}
-
-.btn-submit {
-    width: 100%; /* Tombol simpan otomatis melebar penuh agar serasi */
-    justify-content: center;
-}
-
-/* Context Menu Pop-up */
 .context-menu {
     position: fixed;
     background: #151a21;
@@ -183,18 +154,14 @@ textarea {
     text-align: left;
     cursor: pointer;
 }
-.context-menu button:hover {
-    background: var(--neon-blue);
-    color: #000;
-}
+.context-menu button:hover { background: var(--neon-blue); color: #000; }
 .hidden { display: none; }
 
-/* Watermark */
 .watermark {
     text-align: center;
-    margin-top: 5px;
+    margin-top: 25px;
     font-size: 0.9rem;
-    color: rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.2);
     letter-spacing: 2px;
     text-transform: uppercase;
 }

@@ -37,20 +37,19 @@
     <script src="app.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const currentFolder = localStorage.getItem("current_folder_view");
-            if(!currentFolder) { window.location.href = "index.html"; return; }
+            const folderName = getQueryParam("folder");
+            if(!folderName) { window.location.href = "index.html"; return; }
             
-            document.getElementById("folder-title").innerText = currentFolder;
-            renderFiles(currentFolder);
+            document.getElementById("folder-title").innerText = folderName;
+            renderFiles(folderName);
 
+            // Navigasi Tambah File membawa query parameter folder di URL-nya
             document.getElementById("btn-add-file").addEventListener("click", () => {
-                // Reset mode edit agar halaman tambah tahu ini membuat file baru
-                localStorage.removeItem("edit_file_name");
-                window.location.href = "tambah.html";
+                window.location.href = `tambah.html?folder=${encodeURIComponent(folderName)}`;
             });
 
             document.getElementById("btn-create-zip").addEventListener("click", () => {
-                handleCreateZip(currentFolder);
+                handleCreateZip(folderName);
             });
         });
     </script>

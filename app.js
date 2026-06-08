@@ -1,20 +1,25 @@
-// Database Mockup menggunakan LocalStorage
+// Membaca Parameter dari Alamat URL Website
+function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+}
+
+// Database Instansiasi
 function initStorage() {
     if (!localStorage.getItem("bw_folders")) localStorage.setItem("bw_folders", JSON.stringify({}));
     if (!localStorage.getItem("bw_zips")) localStorage.setItem("bw_zips", JSON.stringify({}));
 }
 
-function getFolders() { return JSON.parse(localStorage.getItem("bw_folders")); }
+function getFolders() { return JSON.parse(localStorage.getItem("bw_folders")) || {}; }
 function saveFolders(data) { localStorage.setItem("bw_folders", JSON.stringify(data)); }
-function getZips() { return JSON.parse(localStorage.getItem("bw_zips")); }
+function getZips() { return JSON.parse(localStorage.getItem("bw_zips")) || {}; }
 function saveZips(data) { localStorage.setItem("bw_zips", JSON.stringify(data)); }
 
-// Generator Kode Acak Keamanan
-function generateCode(length = 4) {
+function generateCode() {
     return Math.floor(1000 + Math.random() * 9000).toString();
 }
 
-// BUAT FOLDER
+// PROSES FOLDER
 function createFolder(name) {
     let folders = getFolders();
     if(folders[name]) return alert("Folder sudah ada!");
@@ -23,7 +28,7 @@ function createFolder(name) {
     renderBeranda();
 }
 
-// TAMBAH FILE BARU
+// PROSES FILE BARU
 function addFileToFolder(folderName, fileName, ext, content) {
     let folders = getFolders();
     if(!folders[folderName]) return false;
@@ -37,7 +42,7 @@ function addFileToFolder(folderName, fileName, ext, content) {
     return true;
 }
 
-// UPDATE/EDIT ISI FILE
+// PROSES EDIT SIMPAN FILE
 function updateFileInFolder(folderName, fullFileName, newContent) {
     let folders = getFolders();
     if(!folders[folderName]) return false;
@@ -50,7 +55,7 @@ function updateFileInFolder(folderName, fullFileName, newContent) {
     return true;
 }
 
-// HAPUS FOLDER/ZIP/FILE DENGAN KONFIRMASI HALUS + KODE ACAK
+// PROSES ALERTA KONFIRMASI KODE ACAK
 function confirmAction(message, callback) {
     let code = generateCode();
     let userCode = prompt(`${message}\n\nKetik kode keamanan berikut untuk konfirmasi: ${code}`);
@@ -61,7 +66,7 @@ function confirmAction(message, callback) {
     }
 }
 
-// RENDER HALAMAN BERANDA
+// DRAW BERANDA
 function renderBeranda() {
     const folderList = document.getElementById("folder-list");
     const zipList = document.getElementById("zip-list");
@@ -77,7 +82,7 @@ function renderBeranda() {
         let card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
-            <div class="item-left" onclick="viewFolder('${fName}')">
+            <div class="item-left" onclick="window.location.href='folder.html?folder=${encodeURIComponent(fName)}'">
                 <i class="fas fa-folder" style="color: #eccc68;"></i>
                 <span>${fName}</span>
             </div>
@@ -101,12 +106,7 @@ function renderBeranda() {
     });
 }
 
-function viewFolder(name) {
-    localStorage.setItem("current_folder_view", name);
-    window.location.href = "folder.html";
-}
-
-// RENDER HALAMAN FILE (Isi teks panjang/kode disembunyikan total)
+// DRAW FILE (Isi disembunyikan)
 function renderFiles(folderName) {
     const fileList = document.getElementById("file-list");
     if(!fileList) return;
@@ -135,13 +135,15 @@ function renderFiles(folderName) {
     });
 }
 
-// TITIK 3 DROPDOWN MENU CONTEXT (Mendukung Folder, Zip, dan File)
+// MENU TITIK TIGA
 function showMenu(e, type, name) {
     e.stopPropagation();
     const menu = document.getElementById("context-menu");
     menu.classList.remove("hidden");
     menu.style.top = `${e.clientY}px`;
     menu.style.left = `${e.clientX - 110}px`;
+
+    const currentFolder = getQueryParam("folder");
 
     if(type === 'folder') {
         menu.innerHTML = `
@@ -155,7 +157,7 @@ function showMenu(e, type, name) {
         `;
     } else if(type === 'file') {
         menu.innerHTML = `
-            <button onclick="editFile('${name}')"><i class="fas fa-code"></i> Edit Kode</button>
+            <button onclick="window.location.href='tambah.html?folder=${encodeURIComponent(currentFolder)}&file=${encodeURIComponent(name)}'"><i class="fas fa-code"></i> Edit Kode</button>
             <button onclick="deleteFile('${name}')" style="color:var(--neon-red);"><i class="fas fa-trash"></i> Hapus</button>
         `;
     }
@@ -163,15 +165,9 @@ function showMenu(e, type, name) {
     document.addEventListener("click", () => menu.classList.add("hidden"), {once: true});
 }
 
-// ACTION: MENU EDIT FILE
-function editFile(fileName) {
-    localStorage.setItem("edit_file_name", fileName);
-    window.location.href = "tambah.html";
-}
-
-// ACTION: HAPUS FILE
+// LOGIKA HAPUS FILE
 function deleteFile(fileName) {
-    const currentFolder = localStorage.getItem("current_folder_view");
+    const currentFolder = getQueryParam("folder");
     confirmAction(`Apakah Anda yakin ingin menghapus file "${fileName}"?`, () => {
         let folders = getFolders();
         folders[currentFolder] = folders[currentFolder].filter(f => f.name !== fileName);
@@ -180,10 +176,10 @@ function deleteFile(fileName) {
     });
 }
 
-// ACTION: GANTI NAMA FOLDER
+// LOGIKA RENAME FOLDER
 function renameFolder(oldName) {
     let newName = prompt("Masukkan nama folder baru:", oldName);
-    if(newName && newName.trim() !== oldName) {
+    if(newName && newName.trim() !== "" && newName.trim() !== oldName) {
         let folders = getFolders();
         folders[newName.trim()] = folders[oldName];
         delete folders[oldName];
@@ -192,7 +188,7 @@ function renameFolder(oldName) {
     }
 }
 
-// ACTION: HAPUS FOLDER
+// LOGIKA HAPUS FOLDER
 function deleteFolder(name) {
     confirmAction(`Apakah Anda yakin ingin menghapus folder "${name}" beserta isinya?`, () => {
         let folders = getFolders();
@@ -202,7 +198,7 @@ function deleteFolder(name) {
     });
 }
 
-// ACTION: HAPUS ZIP
+// LOGIKA HAPUS ZIP
 function deleteZip(name) {
     confirmAction(`Apakah Anda yakin ingin menghapus file "${name}.zip"?`, () => {
         let zips = getZips();
@@ -212,7 +208,7 @@ function deleteZip(name) {
     });
 }
 
-// ACTION: MANAJEMEN PEMBUATAN ZIP & PENGHAPUSAN OTOMATIS FOLDER SUMBER
+// LOGIKA CREATE ZIP (FOLDER ASLI OTOMATIS TERHAPUS)
 function handleCreateZip(folderName) {
     let folders = getFolders();
     let files = folders[folderName] || [];
@@ -232,7 +228,6 @@ function handleCreateZip(folderName) {
 
             delete folders[folderName];
             saveFolders(folders);
-            localStorage.removeItem("current_folder_view");
             
             alert(`ZIP "${folderName}.zip" sukses dibuat & Folder asal terhapus.`);
             window.location.href = "index.html";
@@ -240,11 +235,11 @@ function handleCreateZip(folderName) {
     });
 }
 
-// ACTION: DOWNLOAD FILE ZIP
+// LOGIKA DOWNLOAD ZIP
 function downloadZip(name) {
     let zips = getZips();
     let base64Data = zips[name];
-    if(!base64Data) return alert("Data ZIP rusak atau tidak ditemukan!");
+    if(!base64Data) return alert("Data ZIP tidak ditemukan!");
 
     let link = document.createElement("a");
     link.href = "data:application/zip;base64," + base64Data;

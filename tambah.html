@@ -12,7 +12,7 @@
 
     <div class="container">
         <header>
-            <a href="folder.html" class="btn-back"><i class="fas fa-arrow-left"></i> Batal</a>
+            <a id="btn-cancel" href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> Batal</a>
             <h1 id="editor-title">Buat File Baru</h1>
         </header>
 
@@ -42,24 +42,28 @@
     <script src="app.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const currentFolder = localStorage.getItem("current_folder_view");
-            const editFileName = localStorage.getItem("edit_file_name");
+            const folderName = getQueryParam("folder");
+            const fileName = getQueryParam("file");
             
-            if (editFileName) {
-                // Masuk mode EDIT file
-                document.getElementById("editor-title").innerText = "Edit File: " + editFileName;
+            if(!folderName) { window.location.href = "index.html"; return; }
+            
+            // Setel tombol batal agar kembali ke folder yang tepat sesuai URL
+            document.getElementById("btn-cancel").href = `folder.html?folder=${encodeURIComponent(folderName)}`;
+            
+            if (fileName) {
+                // MODE EDIT FILE
+                document.getElementById("editor-title").innerText = "Edit File: " + fileName;
                 
                 let folders = getFolders();
-                let fileData = folders[currentFolder].find(f => f.name === editFileName);
+                let fileData = folders[folderName].find(f => f.name === fileName);
                 
                 if (fileData) {
-                    // Memisahkan nama file dan ekensinya (.html, .css, dll)
-                    let lastDot = editFileName.lastIndexOf('.');
-                    let nameOnly = editFileName.substring(0, lastDot);
-                    let extOnly = editFileName.substring(lastDot + 1);
+                    let lastDot = fileName.lastIndexOf('.');
+                    let nameOnly = fileName.substring(0, lastDot);
+                    let extOnly = fileName.substring(lastDot + 1);
                     
                     document.getElementById("file-name").value = nameOnly;
-                    document.getElementById("file-name").disabled = true; // Kunci nama saat edit demi keamanan
+                    document.getElementById("file-name").disabled = true; // Kunci nama demi keamanan data tracker
                     document.getElementById("file-ext").value = extOnly;
                     document.getElementById("file-ext").disabled = true;
                     document.getElementById("file-content").value = fileData.content;
@@ -69,23 +73,22 @@
 
         document.getElementById("file-form").addEventListener("submit", (e) => {
             e.preventDefault();
-            const currentFolder = localStorage.getItem("current_folder_view");
-            const editFileName = localStorage.getItem("edit_file_name");
+            const folderName = getQueryParam("folder");
+            const fileName = getQueryParam("file");
             
             const name = document.getElementById("file-name").value.trim();
             const ext = document.getElementById("file-ext").value;
             const content = document.getElementById("file-content").value;
 
-            if (editFileName) {
-                // Proses Simpan hasil Edit
-                if(updateFileInFolder(currentFolder, editFileName, content)) {
-                    localStorage.removeItem("edit_file_name");
-                    window.location.href = "folder.html";
+            if (fileName) {
+                // Proses Simpan Edit
+                if(updateFileInFolder(folderName, fileName, content)) {
+                    window.location.href = `folder.html?folder=${encodeURIComponent(folderName)}`;
                 }
             } else {
                 // Proses Buat File Baru
-                if(addFileToFolder(currentFolder, name, ext, content)) {
-                    window.location.href = "folder.html";
+                if(addFileToFolder(folderName, name, ext, content)) {
+                    window.location.href = `folder.html?folder=${encodeURIComponent(folderName)}`;
                 }
             }
         });

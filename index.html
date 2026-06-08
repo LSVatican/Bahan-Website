@@ -44,7 +44,7 @@
             
             document.getElementById("btn-new-folder").addEventListener("click", () => {
                 let name = prompt("Masukkan nama folder baru:");
-                if(name) createFolder(name.trim());
+                if(name && name.trim() !== "") createFolder(name.trim());
             });
         });
     </script>

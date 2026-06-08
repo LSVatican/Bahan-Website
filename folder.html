@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahan Website - Isi Folder</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <h1 id="folder-title">Nama Folder</h1>
+            </div>
+            <div class="header-right">
+                <button id="btn-create-zip" class="btn-zip"><i class="fas fa-file-archive"></i> Create Zip</button>
+                <button id="btn-add-file" class="btn-main"><i class="fas fa-plus"></i> Tambah File</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="file-list" class="item-list"></div>
+        </main>
+
+        <div id="context-menu" class="context-menu hidden"></div>
+
+        <footer>
+            <p class="watermark">by Daus XD</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentFolder = localStorage.getItem("current_folder_view");
+            if(!currentFolder) { window.location.href = "index.html"; return; }
+            
+            document.getElementById("folder-title").innerText = currentFolder;
+            renderFiles(currentFolder);
+
+            document.getElementById("btn-add-file").addEventListener("click", () => {
+                // Reset mode edit agar halaman tambah tahu ini membuat file baru
+                localStorage.removeItem("edit_file_name");
+                window.location.href = "tambah.html";
+            });
+
+            document.getElementById("btn-create-zip").addEventListener("click", () => {
+                handleCreateZip(currentFolder);
+            });
+        });
+    </script>
+</body>
+</html>

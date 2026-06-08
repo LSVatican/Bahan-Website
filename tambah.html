@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahan Website - Editor File</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <a href="folder.html" class="btn-back"><i class="fas fa-arrow-left"></i> Batal</a>
+            <h1 id="editor-title">Buat File Baru</h1>
+        </header>
+
+        <main>
+            <form id="file-form" class="editor-form">
+                <div class="form-group row">
+                    <input type="text" id="file-name" placeholder="Nama file tanpa ekstensi..." required>
+                    <select id="file-ext">
+                        <option value="html">.html</option>
+                        <option value="css">.css</option>
+                        <option value="js">.js</option>
+                        <option value="php">.php</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea id="file-content" placeholder="Ketik atau tempel isi kode/teks panjang di sini..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Simpan File</button>
+            </form>
+        </main>
+
+        <footer>
+            <p class="watermark">by Daus XD</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentFolder = localStorage.getItem("current_folder_view");
+            const editFileName = localStorage.getItem("edit_file_name");
+            
+            if (editFileName) {
+                // Masuk mode EDIT file
+                document.getElementById("editor-title").innerText = "Edit File: " + editFileName;
+                
+                let folders = getFolders();
+                let fileData = folders[currentFolder].find(f => f.name === editFileName);
+                
+                if (fileData) {
+                    // Memisahkan nama file dan ekensinya (.html, .css, dll)
+                    let lastDot = editFileName.lastIndexOf('.');
+                    let nameOnly = editFileName.substring(0, lastDot);
+                    let extOnly = editFileName.substring(lastDot + 1);
+                    
+                    document.getElementById("file-name").value = nameOnly;
+                    document.getElementById("file-name").disabled = true; // Kunci nama saat edit demi keamanan
+                    document.getElementById("file-ext").value = extOnly;
+                    document.getElementById("file-ext").disabled = true;
+                    document.getElementById("file-content").value = fileData.content;
+                }
+            }
+        });
+
+        document.getElementById("file-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const currentFolder = localStorage.getItem("current_folder_view");
+            const editFileName = localStorage.getItem("edit_file_name");
+            
+            const name = document.getElementById("file-name").value.trim();
+            const ext = document.getElementById("file-ext").value;
+            const content = document.getElementById("file-content").value;
+
+            if (editFileName) {
+                // Proses Simpan hasil Edit
+                if(updateFileInFolder(currentFolder, editFileName, content)) {
+                    localStorage.removeItem("edit_file_name");
+                    window.location.href = "folder.html";
+                }
+            } else {
+                // Proses Buat File Baru
+                if(addFileToFolder(currentFolder, name, ext, content)) {
+                    window.location.href = "folder.html";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

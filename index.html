@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahan Website - Beranda</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Bahan Website</h1>
+            <button id="btn-new-folder" class="btn-main"><i class="fas fa-folder-plus"></i> Buat Folder Baru</button>
+        </header>
+
+        <main>
+            <section class="list-section">
+                <h2><i class="fas fa-folder"></i> Daftar Folder</h2>
+                <div id="folder-list" class="item-list"></div>
+            </section>
+
+            <section class="list-section">
+                <h2><i class="fas fa-file-archive"></i> Daftar ZIP</h2>
+                <div id="zip-list" class="item-list"></div>
+            </section>
+        </main>
+
+        <div id="context-menu" class="context-menu hidden"></div>
+
+        <footer>
+            <p class="watermark">by Daus XD</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initStorage();
+            renderBeranda();
+            
+            document.getElementById("btn-new-folder").addEventListener("click", () => {
+                let name = prompt("Masukkan nama folder baru:");
+                if(name) createFolder(name.trim());
+            });
+        });
+    </script>
+</body>
+</html>
